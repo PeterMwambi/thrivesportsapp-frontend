@@ -1,0 +1,329 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+
+  --color-light: var(--light);
+  --color-light-foreground: var(--light-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+  --color-destructive-light: var(--destructive-light);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --primary: #277B2D;
+  --primary-light: #98F09F;
+  --light: #F7F8F9;
+  --light-foreground: #0D0D0D;
+  --primary-foreground: #F7F8F9;
+  --secondary: #708B72;
+  --secondary-foreground: #FFFFFF;
+
+
+  /* Application surfaces */
+  --background: #FFFFFF;
+  --foreground: #0D0D0D;
+  --popover: #FFFFFF;
+  --popover-foreground: #0D0D0D;
+
+  /* Supporting colors */
+  --muted: #e9e9e9;
+  --muted-foreground: #696969;
+  --accent: #EEF4EE;
+  --accent-foreground: #277B2D;
+
+  /* States */
+  --destructive: #CF3114;
+  --destructive-light: #FCE8E4;
+  --border: #E7E7E7;
+  --input: #E7E7E7;
+  --ring: #277B2D;
+
+  /* Charts */
+  --chart-1: #277B2D;
+  --chart-2: #708B72;
+  --chart-3: #2B7BCC;
+  --chart-4: #98F09F;
+  --chart-5: #696969;
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #0D0D0D;
+  --sidebar-primary: #277B2D;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EEF4EE;
+  --sidebar-accent-foreground: #277B2D;
+  --sidebar-border: #E7E7E7;
+  --sidebar-ring: #277B2D;
+
+  --radius: 0.625rem;
+}
+
+
+.dark {
+  color-scheme: dark;
+
+  --background: #101510;
+  --foreground: #F1F5F1;
+
+  --card: #171F18;
+  --card-foreground: #F1F5F1;
+
+  --popover: #171F18;
+  --popover-foreground: #F1F5F1;
+
+  /* Toast colors */
+  --primary-light: #244D29;
+  --primary: #277B2D;
+  --primary-foreground: #0D1B0E;
+
+  --light: #202A21;
+  --light-foreground: #F1F5F1;
+
+  --secondary: #263A29;
+  --secondary-foreground: #C6DCC8;
+
+  --muted: #263021;
+  --muted-foreground: #A3AEA4;
+
+  --accent: #4b4b4b;
+  --accent-foreground: #B8E3BC;
+
+  --destructive: #F16B56;
+  --destructive-light: #4A2520;
+  --destructive-foreground: #1B0B08;
+
+  --border: #2C382E;
+  --input: #2C382E;
+  --ring: #65B96B;
+
+  --chart-1: #65B96B;
+  --chart-2: #9BB99D;
+  --chart-3: #70AEF0;
+  --chart-4: #B8E3BC;
+  --chart-5: #A3AEA4;
+
+  --sidebar: #141C15;
+  --sidebar-foreground: #F1F5F1;
+  --sidebar-primary: #65B96B;
+  --sidebar-primary-foreground: #0D1B0E;
+  --sidebar-accent: #263B29;
+  --sidebar-accent-foreground: #B8E3BC;
+  --sidebar-border: #2C382E;
+  --sidebar-ring: #65B96B;
+}
+
+/* Global foundation */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply min-h-full font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply min-h-full text-foreground;
+    background-color: var(--background);
+    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: rgb(39 123 45 / 15%);
+    color: #0D0D0D;
+  }
+}
+
+/* Thrive background wash */
+.thrive-page-wash {
+  background-color: var(--background);
+  background-image: linear-gradient(180deg,
+      rgb(39 123 45 / 7.5%) 0%,
+      rgb(39 123 45 / 3%) 35%,
+      rgb(39 123 45 / 0%) 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* Branded header gradient */
+.thrive-gradient {
+  background-color: var(--primary);
+  background-image: linear-gradient(110deg,
+      rgb(4 15 9 / 58%),
+      rgb(4 15 9 / 32%));
+}
+
+/* Primary action gradient */
+.thrive-primary-action {
+  background-color: var(--primary);
+  background-image: linear-gradient(110deg,
+      rgb(4 15 9 / 22%),
+      rgb(4 15 9 / 4%));
+  color: var(--primary-foreground);
+}
+
+.thrive-primary-action:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+/* Reusable surfaces */
+.thrive-card {
+  background: var(--light);
+  color: var(--light-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+}
+
+.thrive-muted-surface {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* Dark theme overrides */
+.dark .thrive-page-wash {
+  background-color: var(--background);
+  background-image: linear-gradient(180deg,
+      rgb(39 123 45 / 12%) 0%,
+      rgb(39 123 45 / 0%) 72%);
+}
+
+.dark .thrive-header-gradient {
+  background-color: #1D6125;
+  background-image: linear-gradient(110deg,
+      rgb(4 15 9 / 35%),
+      rgb(4 15 9 / 72%));
+}
+
+.dark .thrive-primary-action {
+  background-color: var(--primary);
+  background-image: linear-gradient(110deg,
+      rgb(4 15 9 / 8%),
+      rgb(4 15 9 / 22%));
+}
+
+/* Scrollbars */
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+  color: var(--foreground);
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-foreground) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--muted-foreground);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Responsive sports doodle background */
+/* Desktop sports doodle */
+.thrive-sports-doodle {
+  position: relative;
+  isolation: isolate;
+}
+
+.thrive-sports-doodle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/images/sports-doodle-desktop.png');
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% auto;
+  opacity: 0.1;
+}
+
+/* Mobile sports doodle */
+@media (max-width: 768px) {
+  .thrive-sports-doodle::before {
+    background-image: url('/images/sports-doodle-mobile.png');
+    background-size: 100% auto;
+    background-position: center top;
+  }
+}
