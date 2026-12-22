@@ -16,18 +16,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.26.2
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.26.2
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -35,16 +35,12 @@ jobs:
       - name: Build application
         run: pnpm build
         env:
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: https://api.thrivesportske.com
 
-      - name: Package standalone application
-        run: |
-          tar -czf thrivesports-frontend.tar.gz \
-            -C .next/standalone .
-
-      - name: Upload deployment artifact
+      - name: Upload standalone build
         uses: actions/upload-artifact@v4
         with:
-          name: thrivesports-frontend
-          path: thrivesports-frontend.tar.gz
-          retention-days: 14
+          name: thrivesports-frontend-build
+          path: .next/standalone/
+          if-no-files-found: error
+          retention-days: 7
