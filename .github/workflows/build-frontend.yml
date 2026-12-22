@@ -1,4 +1,4 @@
-name: Build Thrive Sports Frontend
+name: Build and Publish Thrive Sports Frontend
 
 on:
   push:
@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build Next.js Application
+    name: Build and Publish Deployment
     runs-on: ubuntu-latest
 
     steps:
@@ -37,10 +37,35 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: https://api.thrivesportske.com
 
-      - name: Upload standalone build
-        uses: actions/upload-artifact@v4
+      - name: Verify standalone build
+        run: |
+          test -s .next/standalone/server.js
+          test -d .next/standalone/.next/static
+          test -d .next/standalone/public
+          echo "Standalone build verified."
+
+      - name: Package deployment
+        run: |
+          cd .next/standalone
+          zip -qr "$GITHUB_WORKSPACE/thrivesports-frontend.zip" .
+          cd "$GITHUB_WORKSPACE"
+          sha256sum thrivesports-frontend.zip > thrivesports-frontend.zip.sha256
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: thrivesports-frontend-build
-          path: .next/standalone/
-          if-no-files-found: error
-          retention-days: 7
+          tag_name: deploy-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Thrive Sports Deployment ${{ github.run_number }}
+          body: |
+            Automated Thrive Sports Kenya frontend deployment.
+
+            Commit: ${{ github.sha }}
+            Branch: master
+            Build: ${{ github.run_number }}
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            thrivesports-frontend.zip
+            thrivesports-frontend.zip.sha256
