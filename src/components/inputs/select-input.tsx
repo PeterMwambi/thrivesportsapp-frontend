@@ -54,7 +54,12 @@ export function SelectInput({
   const options = asyncOptions ?? field.options ?? [];
 
   useEffect(() => {
-    if (!open || !field.loadOptions) return;
+    if (!field.loadOptions) return;
+
+    if (field.dependencyId == null && field.disabled) {
+      setAsyncOptions([]);
+      return;
+    }
 
     if (field.loadOnOpen === false && !search.trim()) return;
 
@@ -66,7 +71,10 @@ export function SelectInput({
         setLoadError(false);
 
         try {
-          const result = await field.loadOptions!(search);
+          const result = await field.loadOptions!(
+            search,
+            field.dependencyId ?? undefined
+          );
 
           if (active) {
             setAsyncOptions(result);
@@ -89,7 +97,15 @@ export function SelectInput({
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [open, search, retryKey, field.loadOptions, field.loadOnOpen, debounceMs]);
+  }, [
+    search,
+    retryKey,
+    field.loadOptions,
+    field.loadOnOpen,
+    field.dependencyId,
+    field.disabled,
+    debounceMs
+  ]);
 
   const filteredOptions = field.loadOptions
     ? options
@@ -101,7 +117,7 @@ export function SelectInput({
     <Controller
       name={field.name}
       control={control}
-      render={({ field: controllerField }) => {
+      render={({ field: controllerField, fieldState }) => {
         const selectedValue =
           controllerField.value === null || controllerField.value === undefined
             ? ""
@@ -115,12 +131,26 @@ export function SelectInput({
         const selectedLabel = currentSelectedOption?.label;
 
         const handleSelect = (option: FieldOption) => {
-          controllerField.onChange(option.value);
-          setSelectedOption(option);
+          const value =
+            typeof option.value === "number" ||
+            (typeof option.value === "string" &&
+              option.value.trim() !== "" &&
+              !isNaN(Number(option.value)))
+              ? Number(option.value)
+              : option.value;
+
+          controllerField.onChange(value);
+
+          setSelectedOption({
+            ...option,
+            value
+          });
+
           setOpen(false);
           setSearch("");
-        };
 
+          controllerField.onBlur();
+        };
         return (
           <Popover
             open={open}
@@ -128,6 +158,7 @@ export function SelectInput({
               setOpen(nextOpen);
 
               if (!nextOpen) {
+                controllerField.onBlur();
                 setSearch("");
               }
             }}
@@ -139,7 +170,7 @@ export function SelectInput({
                 type="button"
                 disabled={disabled || field.disabled}
                 onBlur={controllerField.onBlur}
-                aria-invalid={!!error}
+                aria-invalid={!!(fieldState.error || error)}
                 aria-expanded={open}
                 aria-haspopup="listbox"
                 className={cn(
@@ -245,7 +276,17 @@ export function SelectInput({
                               )}
                             />
 
-                            <span className="truncate">{option.label}</span>
+                            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                              <span className="truncate text-sm font-medium text-foreground">
+                                {option.label}
+                              </span>
+
+                              {option.description && (
+                                <span className="truncate text-xs font-normal mt-2 text-muted-foreground">
+                                  {option.description}
+                                </span>
+                              )}
+                            </div>
                           </CommandItem>
                         );
                       })}

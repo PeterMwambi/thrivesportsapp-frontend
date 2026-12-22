@@ -7,10 +7,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-inter);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
@@ -88,7 +84,7 @@
   /* States */
   --destructive: #CF3114;
   --destructive-light: #FCE8E4;
-  --border: #E7E7E7;
+  --border: #d5d5d5;
   --input: #E7E7E7;
   --ring: #277B2D;
 
@@ -146,7 +142,7 @@
   --destructive-light: #4A2520;
   --destructive-foreground: #1B0B08;
 
-  --border: #2C382E;
+  --border: #3b453d;
   --input: #2C382E;
   --ring: #65B96B;
 
@@ -180,7 +176,6 @@
   body {
     @apply min-h-full text-foreground;
     background-color: var(--background);
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
     font-size: 16px;
     font-weight: 400;
   }
@@ -210,8 +205,8 @@
 .thrive-page-wash {
   background-color: var(--background);
   background-image: linear-gradient(180deg,
-      rgb(39 123 45 / 7.5%) 0%,
-      rgb(39 123 45 / 3%) 35%,
+      rgba(39, 123, 45, 0.06) 0%,
+      rgba(39, 123, 45, 0.048) 35%,
       rgb(39 123 45 / 0%) 100%);
   background-attachment: fixed;
   min-height: 100dvh;
@@ -308,7 +303,7 @@
 
 .thrive-sports-doodle::before {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
@@ -316,7 +311,7 @@
   background-repeat: no-repeat;
   background-position: center top;
   background-size: 100% auto;
-  opacity: 0.1;
+  opacity: 0.09;
 }
 
 /* Mobile sports doodle */

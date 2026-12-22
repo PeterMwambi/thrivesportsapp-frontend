@@ -20,9 +20,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
   const isSystem = mounted && theme === "system";
 
   return (
-    <div
-      className={`flex items-center gap-1 border-r border-border pr-3 ${className}`}
-    >
+    <div className={`flex items-center gap-1 ${className}`}>
       {/* Light / Dark toggle */}
       <button
         type="button"

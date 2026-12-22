@@ -5,8 +5,7 @@ const api = axios.create({
   withCredentials: true,
   withXSRFToken: true,
   headers: {
-    Accept: "application/json",
-    "Content-Type": "application/json"
+    Accept: "application/json"
   }
 });
 

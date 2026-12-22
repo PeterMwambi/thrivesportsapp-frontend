@@ -2,13 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from "./dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog";
 
 import { cn } from "cn";
 
@@ -57,13 +51,9 @@ export function Modal({
         {(title || description) && (
           <DialogHeader>
             {title && (
-              <DialogTitle className="text-foreground text-xl">
+              <DialogTitle className="text-foreground font-bold text-xl">
                 {title}
               </DialogTitle>
-            )}
-
-            {description && (
-              <DialogDescription>{description}</DialogDescription>
             )}
           </DialogHeader>
         )}

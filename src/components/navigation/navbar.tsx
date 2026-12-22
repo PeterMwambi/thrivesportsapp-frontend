@@ -3,73 +3,16 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ProfileDropdown } from "@/src/components/navigation/profile-dropdown";
-import {
-  CalendarDays,
-  ChevronDown,
-  ChevronRight,
-  ClipboardCheck,
-  ClipboardList,
-  ContactRound,
-  LayoutDashboard,
-  Menu,
-  School,
-  UserRound,
-  UsersRound,
-  X
-} from "lucide-react";
-import { ThemeToggle } from "@/src/components/ui/theme-toggle";
-import { toast } from "sonner";
-
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import type { AuthUser } from "@/src/lib/auth";
-import { logout } from "@/src/lib/auth";
+import { getNavigationItems } from "./routes";
+import { handleLogout } from "@/src/lib/logout";
 
 interface AdminNavbarProps {
   user: AuthUser;
 }
-
-const navigationItems = [
-  {
-    label: "Dashboard",
-    href: "/admin/dashboard",
-    icon: LayoutDashboard
-  },
-  {
-    label: "Schools",
-    href: "/admin/schools",
-    icon: School
-  },
-  {
-    label: "Term",
-    href: "/admin/terms",
-    icon: CalendarDays
-  },
-  {
-    label: "Groups",
-    href: "/admin/groups",
-    icon: UsersRound
-  },
-  {
-    label: "Coaches",
-    href: "/admin/coaches",
-    icon: ContactRound
-  },
-  {
-    label: "Students",
-    href: "/admin/students",
-    icon: UserRound
-  },
-  {
-    label: "Session plans",
-    href: "/admin/session-plans",
-    icon: ClipboardList
-  },
-  {
-    label: "Attendance",
-    href: "/admin/attendance",
-    icon: ClipboardCheck
-  }
-];
 
 export function Navbar({ user }: AdminNavbarProps) {
   const router = useRouter();
@@ -78,132 +21,190 @@ export function Navbar({ user }: AdminNavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-
-  const initials = user.name.trim().charAt(0).toUpperCase() || "A";
+  const visibleNavigationItems = getNavigationItems(user.role);
+  const initials =
+    user.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "A";
 
   useEffect(() => {
     setMenuOpen(false);
     setProfileOpen(false);
   }, [pathname]);
 
-  async function handleLogout() {
-    try {
-      setLoggingOut(true);
+  useEffect(() => {
+    if (!menuOpen) return;
 
-      await logout();
-
-      toast.success("You have been logged out successfully.");
-
-      router.replace("/login");
-      router.refresh();
-    } catch {
-      toast.error("Unable to log out. Please try again.");
-    } finally {
-      setLoggingOut(false);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
     }
-  }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
-    <div
-      className={
-        menuOpen
-          ? "fixed inset-0 z-50 flex min-h-dvh flex-col overflow-y-auto thrive-gradient px-4 pb-8"
-          : "relative w-full thrive-gradient px-4"
-      }
-    >
-      {/* Navbar header */}
-      <header className="relative flex w-full items-center justify-between py-6">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen((open) => !open);
-              setProfileOpen(false);
-            }}
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            className="flex size-6 items-center justify-center text-white transition-opacity hover:opacity-80"
-          >
-            {menuOpen ? (
-              <X className="size-6" strokeWidth={1.5} />
-            ) : (
-              <Menu className="size-6" strokeWidth={1.5} />
-            )}
-          </button>
+    <>
+      {/* Navbar */}
+      <header className="fixed inset-x-0 top-0 z-40 thrive-gradient px-4">
+        <div className="flex w-full items-center justify-between py-4">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen((open) => !open);
+                setProfileOpen(false);
+              }}
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
+              aria-controls="admin-sidebar"
+              className="flex size-9 items-center justify-center text-white transition-opacity hover:opacity-80"
+            >
+              {menuOpen ? (
+                <X className="size-6" strokeWidth={1.5} />
+              ) : (
+                <Menu className="size-6" strokeWidth={1.5} />
+              )}
+            </button>
 
-          {/* Brand */}
-          <Link
-            href="/admin/dashboard"
-            aria-label="Thrive Sports Kenya dashboard"
-            className="flex flex-col items-center justify-center rounded-[20px] border border-white/80 p-2 text-sm leading-normal text-white"
-          >
-            <span>Thrive</span>
-            <span>Sports</span>
-            <span>Kenya</span>
-          </Link>
-        </div>
+            <Link
+              href="/dashboard"
+              aria-label="Thrive Sports Kenya dashboard"
+              className="relative h-14 w-36 shrink-0"
+            >
+              <Image
+                src="/logo.png"
+                alt="Thrive Sports Kenya"
+                fill
+                priority
+                sizes="144px"
+                className="object-contain object-left"
+              />
+            </Link>
+          </div>
 
-        {/* Theme toggle */}
-        <ThemeToggle className="ml-auto mr-2" />
+          {/* Profile */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setProfileOpen((open) => !open);
+                setMenuOpen(false);
+              }}
+              aria-label="Open profile menu"
+              aria-expanded={profileOpen}
+              className="flex items-center justify-end gap-2"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/40 bg-white text-sm font-semibold text-primary">
+                {user.image_url ? (
+                  <img
+                    src={user.image_url}
+                    alt={`${user.name} profile`}
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
+              </span>
 
-        {/* Profile */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => {
-              setProfileOpen((open) => !open);
-              setMenuOpen(menuOpen);
-            }}
-            aria-label="Open profile menu"
-            aria-expanded={profileOpen}
-            className="flex items-center justify-end gap-1"
-          >
-            <span className="flex size-12 items-center justify-center rounded-full bg-white text-xl font-semibold text-black">
-              {initials}
-            </span>
+              <ChevronDown
+                className={`size-4 text-white transition-transform ${
+                  profileOpen ? "rotate-180" : ""
+                }`}
+                strokeWidth={1.5}
+              />
+            </button>
 
-            <ChevronDown
-              className={`size-4 text-white transition-transform ${
-                profileOpen ? "rotate-180" : ""
-              }`}
-              strokeWidth={1.5}
+            <ProfileDropdown
+              user={user}
+              open={profileOpen}
+              loggingOut={loggingOut}
+              onClose={() => setProfileOpen(false)}
+              onLogout={() =>
+                handleLogout({
+                  router,
+                  setLoggingOut
+                })
+              }
             />
-          </button>
-
-          {/* Profile dropdown */}
-          <ProfileDropdown
-            user={user}
-            open={profileOpen}
-            loggingOut={loggingOut}
-            onClose={() => setProfileOpen(false)}
-            onLogout={handleLogout}
-          />
+          </div>
         </div>
       </header>
 
-      {/* Navigation items */}
-      {menuOpen && (
-        <nav
-          aria-label="Admin navigation"
-          className="flex w-full flex-1 flex-col gap-4"
-        >
-          {navigationItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
+      {/* Sidebar overlay */}
+      <div
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ${
+          menuOpen ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+        onClick={() => setMenuOpen(false)}
+        aria-hidden="true"
+      />
 
+      {/* Sidebar */}
+      <aside
+        id="admin-sidebar"
+        aria-label="Admin navigation"
+        aria-hidden={!menuOpen}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(85vw,320px)] flex-col thrive-gradient shadow-xl transition-transform duration-300 ease-in-out ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Sidebar header */}
+        <div className="flex items-center justify-between border-b border-white/15 px-5 py-5">
+          <div className="relative h-14 w-40 shrink-0">
+            <Image
+              src="/logo.png"
+              alt="Thrive Sports Kenya"
+              fill
+              priority
+              sizes="160px"
+              className="object-contain object-left"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close navigation"
+            className="flex size-8 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10"
+          >
+            <X className="size-5" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        {/* Navigation items */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+          {visibleNavigationItems.map((item) => {
+            const Icon = item.icon;
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            // coachHiddenRoutes.map(route => {
+
+            // })
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex w-full items-center justify-between gap-2 py-4 text-white transition-colors hover:bg-white/10"
+                tabIndex={menuOpen ? 0 : -1}
+                className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors ${
+                  active
+                    ? "bg-white/15 text-white"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                }`}
               >
-                <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <Icon className="size-6 shrink-0" strokeWidth={1.5} />
+                <span className="flex min-w-0 items-center gap-3">
+                  <Icon className="size-5 shrink-0" strokeWidth={1.5} />
 
-                  <span className="text-xl font-semibold leading-normal">
-                    {item.label}
-                  </span>
+                  <span className="text-sm font-medium">{item.label}</span>
                 </span>
 
                 <ChevronRight className="size-4 shrink-0" strokeWidth={1.5} />
@@ -211,8 +212,8 @@ export function Navbar({ user }: AdminNavbarProps) {
             );
           })}
         </nav>
-      )}
-    </div>
+      </aside>
+    </>
   );
 }
 

@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
+import { Pagination } from "../ui/pagination";
+import { Badge } from "../shared/badge";
 
 interface ResourcePageProps {
   title: string;
@@ -53,22 +55,21 @@ export function ResourcePage({
           <span className="font-medium text-foreground">{title}</span>
         </nav>
 
-        <section className="flex items-center justify-between gap-3">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
               {title}
             </h1>
-
-            <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+            <Badge variant="primary" className="min-w-7 px-2 py-1">
               {total}
-            </span>
+            </Badge>
           </div>
 
           {onAdd && (
             <Button
               type="button"
               onClick={onAdd}
-              className="shrink-0 gap-2 text-white!"
+              className="shrink-0 gap-2 text-white! w-fit rounded-full"
             >
               <Plus className="size-4" />
               <span>
@@ -100,35 +101,17 @@ export function ResourcePage({
         {lastPage > 1 && onPageChange && (
           <nav
             aria-label={`${title} pagination`}
-            className="flex items-center justify-between gap-3 pt-2"
+            className="flex flex-wrap items-center justify-between gap-4 pt-2"
           >
             <p className="text-sm text-muted-foreground">
               Page {currentPage} of {lastPage}
             </p>
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="Previous page"
-                disabled={currentPage <= 1}
-                onClick={() => onPageChange(currentPage - 1)}
-              >
-                <ChevronLeft className="size-4" />
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="Next page"
-                disabled={currentPage >= lastPage}
-                onClick={() => onPageChange(currentPage + 1)}
-              >
-                <ChevronRight className="size-4" />
-              </Button>
-            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={lastPage}
+              onPageChange={onPageChange}
+            />
           </nav>
         )}
       </main>

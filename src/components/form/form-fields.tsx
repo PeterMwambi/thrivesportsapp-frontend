@@ -7,14 +7,22 @@ import { Registry } from "@/src/components/inputs/registry";
 
 import type {
   ControlledFieldType,
+  ControlledInputComponent,
   FormField,
   FormFieldsProps,
   RegisteredFieldType
 } from "@/src/types/form";
+import { cn } from "@/src/lib/utils";
 
 /* -------------------------------------------------------------------------- */
 /* NESTED FIELD ERROR LOOKUP                                                  */
 /* -------------------------------------------------------------------------- */
+
+function getControlledInput(
+  type: ControlledFieldType
+): ControlledInputComponent | undefined {
+  return Registry.controlled[type] as ControlledInputComponent | undefined;
+}
 
 function getFieldError<T extends FieldValues>(
   errors: FormFieldsProps<T>["errors"],
@@ -48,7 +56,14 @@ function getFieldError<T extends FieldValues>(
 /* -------------------------------------------------------------------------- */
 
 function isControlledField(type: string): type is ControlledFieldType {
-  return type === "select" || type === "checkbox" || type === "switch";
+  return (
+    type === "select" ||
+    type === "checkbox" ||
+    type === "switch" ||
+    type === "multi-select" ||
+    type === "equipment" ||
+    type === "activities"
+  );
 }
 
 function isIconField(type: string): boolean {
@@ -67,11 +82,14 @@ export function FormFields<
   fields,
   register,
   control,
+  setValue,
+  watch,
   errors,
-  disabled = false
+  disabled = false,
+  containerClassName = "grid gap-5"
 }: FormFieldsProps<T, TContext, TOutput>) {
   return (
-    <div className="grid gap-5">
+    <div className={containerClassName}>
       {fields.map((field) => {
         const error = getFieldError(errors, String(field.name));
 
@@ -85,14 +103,12 @@ export function FormFields<
         let input: ReactNode;
 
         if (isControlledField(field.type)) {
-          const InputComponent = Registry.controlled[field.type];
-
+          const InputComponent = getControlledInput(field.type);
           if (!InputComponent) {
             throw new Error(
               `No controlled input registered for "${field.type}".`
             );
           }
-
           input = (
             <InputComponent
               field={commonField}
@@ -113,6 +129,8 @@ export function FormFields<
             <InputComponent
               field={commonField}
               register={register}
+              setValue={setValue}
+              watch={watch}
               error={error}
               disabled={disabled}
             />
@@ -120,8 +138,15 @@ export function FormFields<
         }
 
         return (
-          <div key={String(field.name)} className={field.wrapperClassName}>
-            {field.type !== "hidden" && (
+          <div
+            key={String(field.name)}
+            className={cn(
+              "w-full min-w-0",
+              field.wrapperClassName,
+              field.gridClassName
+            )}
+          >
+            {field.type !== "hidden" && field.showLabel !== false && (
               <Label
                 htmlFor={String(field.name)}
                 className={

@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 
 import { ThemeProvider } from "@/src/components/providers/theme-provider";
 
 import "./globals.css";
 import QueryProvider from "@/src/components/providers/query-provider";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap"
-});
+import { notoSans } from "./fonts";
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +24,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased thrive-page-wash`}
+      className={`${notoSans.className} h-full antialiased thrive-page-wash`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>

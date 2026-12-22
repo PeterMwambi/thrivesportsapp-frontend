@@ -23,12 +23,15 @@ const routeLabels: Record<string, string> = {
   edit: "Edit"
 };
 
+const nonClickableSegments = ["lists", "sessions"];
+
 export function Breadcrumb({ className = "" }: BreadcrumbProps) {
   const pathname = usePathname();
 
   const segments = pathname.split("/").filter(Boolean);
 
   const breadcrumbItems = segments.map((segment, index) => ({
+    segment,
     label:
       routeLabels[segment] ??
       decodeURIComponent(segment)
@@ -43,11 +46,11 @@ export function Breadcrumb({ className = "" }: BreadcrumbProps) {
       className={`flex min-w-0 items-center gap-2 text-sm ${className}`}
     >
       <Link
-        href="/admin/dashboard"
+        href="/dashboard"
         aria-label="Dashboard"
         className="flex gap-1 shrink-0 items-center text-muted-foreground transition-colors hover:text-primary"
       >
-        <Home className="size-4" strokeWidth={1.8} />
+        <Home className="size-3.5" strokeWidth={1.8} />
         <span>Dashboard</span>
       </Link>
 
@@ -55,15 +58,20 @@ export function Breadcrumb({ className = "" }: BreadcrumbProps) {
         .filter((item) => item.label !== "Dashboard")
         .map((item, index, items) => {
           const isLast = index === items.length - 1;
+          const isNonClickable = nonClickableSegments.includes(item.segment);
 
           return (
             <div key={item.href} className="flex min-w-0 items-center gap-2">
               <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" />
 
-              {isLast ? (
+              {isLast || isNonClickable ? (
                 <span
-                  aria-current="page"
-                  className="truncate font-semibold text-foreground"
+                  aria-current={isLast ? "page" : undefined}
+                  className={`truncate ${
+                    isLast
+                      ? "font-semibold text-foreground"
+                      : "text-muted-foreground"
+                  }`}
                 >
                   {item.label}
                 </span>

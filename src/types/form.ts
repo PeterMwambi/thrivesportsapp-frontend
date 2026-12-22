@@ -7,10 +7,9 @@ import type {
   FieldErrors,
   FieldPath,
   FieldValues,
-  Resolver,
-  Mode,
+  UseFormSetValue,
+  UseFormWatch,
   SubmitErrorHandler,
-  SubmitHandler,
   UseFormProps,
   UseFormRegister,
   UseFormReturn
@@ -61,7 +60,13 @@ export type RegisteredFieldType =
   | "textarea"
   | "file";
 
-export type ControlledFieldType = "select" | "checkbox" | "switch";
+export type ControlledFieldType =
+  | "select"
+  | "multi-select"
+  | "checkbox"
+  | "switch"
+  | "equipment"
+  | "activities";
 
 export type FieldType = RegisteredFieldType | ControlledFieldType;
 
@@ -73,9 +78,18 @@ export interface FieldOption {
   label: string;
   value: string | number;
   disabled?: boolean;
+  description?: string;
 }
 
-export type LoadSelectOptions = (search: string) => Promise<FieldOption[]>;
+export type LoadSelectOptions = (
+  search: string,
+  dependencyId?: number
+) => Promise<FieldOption[]>;
+
+export type LoadDependentSelectOptions = (
+  search: string,
+  dependencyId: number
+) => Promise<FieldOption[]>;
 
 /* -------------------------------------------------------------------------- */
 /* BASE FIELD CONFIGURATION                                                   */
@@ -84,15 +98,16 @@ export type LoadSelectOptions = (search: string) => Promise<FieldOption[]>;
 export interface BaseField<T extends FieldValues> {
   name: FieldPath<T>;
   type: FieldType;
-  label: string;
+  label?: string;
   description?: string;
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
   className?: string;
   wrapperClassName?: string;
+  gridClassName?: string;
   labelPosition?: "top" | "hidden";
-
+  showLabel?: boolean;
   autoComplete?: string;
   min?: number;
   max?: number;
@@ -122,14 +137,39 @@ export type FileField<T extends FieldValues> = BaseField<T> & {
   type: "file";
   accept?: string;
   multiple?: boolean;
+  currentImageUrl?: string | null;
 };
 
 /* -------------------------------------------------------------------------- */
 /* CONTROLLED INPUT CONFIGURATIONS                                            */
 /* -------------------------------------------------------------------------- */
 
+export type EquipmentField<T extends FieldValues> = BaseField<T> & {
+  type: "equipment";
+};
+
+export type ActivitiesField<T extends FieldValues> = BaseField<T> & {
+  type: "activities";
+};
+
 export type SelectField<T extends FieldValues> = BaseField<T> & {
   type: "select";
+
+  options?: FieldOption[];
+  searchable?: boolean;
+
+  loadOptions?: LoadSelectOptions;
+  dependencyId?: number | null;
+
+  debounceMs?: number;
+  loadOnOpen?: boolean;
+
+  loadingMessage?: string;
+  emptyMessage?: string;
+};
+
+export type MultiSelectField<T extends FieldValues> = BaseField<T> & {
+  type: "multi-select";
 
   options?: FieldOption[];
   searchable?: boolean;
@@ -160,8 +200,11 @@ export type FormField<T extends FieldValues> =
   | TextareaField<T>
   | FileField<T>
   | SelectField<T>
+  | MultiSelectField<T>
   | CheckboxField<T>
-  | SwitchField<T>;
+  | SwitchField<T>
+  | EquipmentField<T>
+  | ActivitiesField<T>;
 
 /* -------------------------------------------------------------------------- */
 /* REGISTERED INPUT PROPS                                                     */
@@ -170,6 +213,8 @@ export type FormField<T extends FieldValues> =
 export interface RegistryInputProps<T extends FieldValues = any> {
   field: FormField<T>;
   register: UseFormRegister<T>;
+  setValue: UseFormSetValue<T>;
+  watch: UseFormWatch<T>;
   error?: string;
   disabled?: boolean;
 }
@@ -213,18 +258,21 @@ export interface FormFieldsProps<
   fields: FormField<TInput>[];
   register: UseFormRegister<TInput>;
   control: Control<TInput, TContext, TOutput>;
+  setValue: UseFormSetValue<TInput>;
+  watch: UseFormWatch<TInput>;
   errors: FieldErrors<TInput>;
+  containerClassName?: string;
   disabled?: boolean;
 }
-
 /* -------------------------------------------------------------------------- */
 /* FORM SUBMISSION RESULT                                                     */
 /* -------------------------------------------------------------------------- */
 
-export interface SubmitResults {
+export interface SubmitResults<TData = unknown> {
   success: boolean;
   message?: string;
   errors?: Record<string, string | string[]>;
+  data?: TData;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -261,6 +309,7 @@ export interface FormProps<TSchema extends FormSchema> {
   submittingLabel?: ReactNode;
   showSubmitButton?: boolean;
   className?: string;
+  containerClassName?: string;
   fieldsClassName?: string;
   submitButtonClassName?: string;
   children?: ReactNode;

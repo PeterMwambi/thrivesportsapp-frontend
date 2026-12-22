@@ -1,0 +1,96 @@
+name: Deploy Thrive Sports Frontend
+
+on:
+  push:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thrivesports-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production application
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.thrivesportske.com
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Verify standalone build
+        run: |
+          test -f .next/standalone/server.js || {
+            echo "Next.js standalone server.js was not generated."
+            exit 1
+          }
+
+          test -d .next/standalone/.next/static || {
+            echo "Next.js static assets are missing."
+            exit 1
+          }
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+           - name: Deploy to HostAfrica
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          SSH_OPTIONS="-p ${SSH_PORT} -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+          ssh $SSH_OPTIONS \
+            "$SSH_USERNAME@$SSH_HOST" \
+            "mkdir -p '$DEPLOY_PATH/tmp'"
+
+          rsync -az --delete \
+            --exclude='tmp/' \
+            -e "ssh $SSH_OPTIONS" \
+            .next/standalone/ \
+            "$SSH_USERNAME@$SSH_HOST:$DEPLOY_PATH/"
+
+          ssh $SSH_OPTIONS \
+            "$SSH_USERNAME@$SSH_HOST" \
+            "touch '$DEPLOY_PATH/tmp/restart.txt'"
+
+      - name: Deployment completed
+        run: echo "Thrive Sports frontend deployed successfully."

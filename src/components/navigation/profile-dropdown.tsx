@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, LoaderCircle } from "lucide-react";
 
 import type { AuthUser } from "@/src/lib/auth";
+import ThemeToggle from "../ui/theme-toggle";
 
 interface ProfileDropdownProps {
   user: AuthUser;
@@ -22,7 +23,7 @@ export function ProfileDropdown({
   loggingOut,
   onClose,
   onLogout,
-  profileHref = "/admin/profile",
+  profileHref = "/profile",
   roleLabel = "Administrator"
 }: ProfileDropdownProps) {
   if (!open) return null;
@@ -32,7 +33,7 @@ export function ProfileDropdown({
   return (
     <div className="absolute right-0 top-15.75 z-50 flex w-50 flex-col items-center gap-4 rounded-[10px] border border-border bg-light p-4 text-card-foreground shadow-[0_1px_6.8px_rgba(40,40,46,0.15)]">
       {/* User information */}
-      <div className="flex w-full flex-col items-center gap-2">
+      <div className="flex w-full flex-col items-center gap-2 pb-3 border-b border-muted">
         <span className="flex size-12 items-center justify-center rounded-full border border-border bg-muted text-base font-medium text-foreground">
           {initials}
         </span>
@@ -42,6 +43,11 @@ export function ProfileDropdown({
         </p>
 
         <p className="text-sm text-muted-foreground">{roleLabel}</p>
+
+        <div className="flex justify-center items-center">
+          {/* Theme toggle */}
+          <ThemeToggle className="ml-auto mr-2" />
+        </div>
       </div>
 
       {/* My Profile */}

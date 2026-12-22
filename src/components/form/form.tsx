@@ -26,6 +26,7 @@ export function Form<TSchema extends FormSchema>({
   showSubmitButton = true,
   className,
   fieldsClassName,
+  containerClassName,
   submitButtonClassName,
   children
 }: FormProps<TSchema>) {
@@ -45,10 +46,11 @@ export function Form<TSchema extends FormSchema>({
   const {
     register,
     control,
+    setValue,
+    watch,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = form;
-
   const formDisabled = disabled || isSubmitting;
 
   const handleFormSubmit = async (data: z.output<TSchema>) => {
@@ -82,14 +84,17 @@ export function Form<TSchema extends FormSchema>({
     <form
       onSubmit={handleSubmit(handleFormSubmit, onError)}
       noValidate
-      className={cn("grid gap-6", className)}
+      className={cn(containerClassName ? "" : "grid gap-6", className)}
     >
       <div className={fieldsClassName}>
         <FormFields
           fields={fields}
           register={register}
           control={control}
+          setValue={setValue}
+          watch={watch}
           errors={errors}
+          containerClassName={containerClassName}
           disabled={formDisabled}
         />
       </div>

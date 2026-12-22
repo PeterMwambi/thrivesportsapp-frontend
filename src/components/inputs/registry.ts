@@ -24,8 +24,10 @@ import {
 
 import { TextareaInput } from "./textarea-input";
 import { FileInput } from "./file-input";
-
+import { EquipmentInput } from "./equipment-input";
+import { ActivitiesInput } from "./activities-input";
 import { SelectInput } from "./select-input";
+import { MultiSelectInput } from "./multi-select-input";
 import { CheckboxInput } from "./checkbox-input";
 import { SwitchInput } from "./switch-input";
 
@@ -54,7 +56,10 @@ export const Registry = {
 
   controlled: {
     select: SelectInput,
+    "multi-select": MultiSelectInput,
     checkbox: CheckboxInput,
-    switch: SwitchInput
+    switch: SwitchInput,
+    equipment: EquipmentInput,
+    activities: ActivitiesInput
   }
 } satisfies InputRegistry;

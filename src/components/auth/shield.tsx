@@ -11,18 +11,35 @@ import {
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LoaderCircle, ShieldAlert } from "lucide-react";
 import { isAxiosError } from "axios";
+import Link from "next/link";
 
 import { getAuthenticatedUser, type AuthUser } from "@/src/lib/auth";
-import Link from "next/link";
 
 interface AuthGuardProps {
   children: ReactNode;
 }
 
-const AuthUserContext = createContext<AuthUser | null>(null);
+interface AuthUserContextType {
+  user: AuthUser;
+  updateAuthUser: (updates: Partial<AuthUser>) => void;
+}
+
+const AuthUserContext = createContext<AuthUserContextType | null>(null);
 
 export function useAuthUser() {
-  return useContext(AuthUserContext);
+  const context = useContext(AuthUserContext);
+
+  return context?.user ?? null;
+}
+
+export function useUpdateAuthUser() {
+  const context = useContext(AuthUserContext);
+
+  if (!context) {
+    throw new Error("useUpdateAuthUser must be used within an AuthGuard.");
+  }
+
+  return context.updateAuthUser;
 }
 
 type GuardStatus = "checking" | "allowed" | "error";
@@ -33,6 +50,17 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const [status, setStatus] = useState<GuardStatus>("checking");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+
+  const updateAuthUser = (updates: Partial<AuthUser>) => {
+    setUser((currentUser) =>
+      currentUser
+        ? {
+            ...currentUser,
+            ...updates
+          }
+        : currentUser
+    );
+  };
 
   useEffect(() => {
     let active = true;
@@ -107,6 +135,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
           >
             Try again
           </button>
+
           <div className="flex justify-center">
             <Link
               href="/login"
@@ -123,7 +152,12 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   if (status === "allowed" && user) {
     return (
-      <AuthUserContext.Provider value={user}>
+      <AuthUserContext.Provider
+        value={{
+          user,
+          updateAuthUser
+        }}
+      >
         {children}
       </AuthUserContext.Provider>
     );

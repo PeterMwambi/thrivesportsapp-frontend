@@ -16,7 +16,7 @@ function PasswordInput({ className, ...props }: PasswordInputProps) {
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={cn("pr-11", className)}
+        className={cn("pr-1 rounded-full", className)}
       />
 
       <button

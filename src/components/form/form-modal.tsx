@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { AlertTriangle, LoaderCircle, Plus, Save, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Modal } from "@/src/components/ui/modal";
 import { Button } from "@/src/components/ui/button";
@@ -11,6 +12,7 @@ import { Form } from "@/src/components/form/form";
 import type { CrudController, CrudSchema } from "@/src/hooks/useCrudForm";
 
 import type { FormField, FormInput } from "@/src/types/form";
+import { ToastNotify } from "../ui/toast";
 
 interface CrudFormModalProps<TSchema extends CrudSchema> {
   crud: CrudController<TSchema>;
@@ -49,6 +51,17 @@ export function CrudFormModal<TSchema extends CrudSchema>({
     : isEditing
       ? `Update the details of this ${resource}.`
       : `Enter the details to create a new ${resource}.`;
+
+  const handleDelete = async () => {
+    const result = await crud.handleDelete();
+
+    if (!result.success) {
+      ToastNotify.error("Something unexpected Happened!", result.message);
+      return;
+    }
+
+    ToastNotify.success("Successful", result.message);
+  };
 
   if (!canWrite || !crud.open) {
     return null;
@@ -91,7 +104,7 @@ export function CrudFormModal<TSchema extends CrudSchema>({
             <Button
               type="button"
               variant="destructive"
-              onClick={crud.handleDelete}
+              onClick={handleDelete}
               disabled={crud.isDeleting}
             >
               {crud.isDeleting ? (
@@ -122,7 +135,7 @@ export function CrudFormModal<TSchema extends CrudSchema>({
               ) : (
                 <Plus className="size-4" />
               )}
-              {isEditing ? "Save changes" : `Add`}
+              {isEditing ? "Save changes" : "Add"}
             </>
           }
           submittingLabel={

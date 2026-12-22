@@ -3,64 +3,44 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 
-import {
-  CalendarDays,
-  ChevronRight,
-  ClipboardCheck,
-  ClipboardList,
-  ContactRound,
-  LayoutDashboard,
-  PanelLeftClose,
-  PanelLeftOpen,
-  School,
-  UserRound,
-  UsersRound
-} from "lucide-react";
-
-const navigationItems = [
-  { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Schools", href: "/admin/schools", icon: School },
-  { label: "Term", href: "/admin/terms", icon: CalendarDays },
-  { label: "Groups", href: "/admin/groups", icon: UsersRound },
-  { label: "Coaches", href: "/admin/coaches", icon: ContactRound },
-  { label: "Students", href: "/admin/students", icon: UserRound },
-  { label: "Session plans", href: "/admin/session-plans", icon: ClipboardList },
-  { label: "Attendance", href: "/admin/attendance", icon: ClipboardCheck }
-];
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { getNavigationItems } from "./routes";
+import { useAuthUser } from "@/src/components/auth/shield";
 
 export function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-
+  const user = useAuthUser();
+  const visibleNavigationItems = getNavigationItems(user?.role ?? "");
   return (
     <aside
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-visible thrive-gradient text-white transition-[width] duration-300 ease-in-out md:flex ${
+      className={`sticky top-0 z-100 hidden h-dvh shrink-0 flex-col overflow-visible thrive-gradient text-white transition-[width] duration-300 ease-in-out md:flex ${
         collapsed ? "w-20" : "w-65"
       }`}
     >
       {/* Sidebar header */}
       <div
-        className={`flex h-25 shrink-0 items-center justify-start border-b border-white/15 ${
+        className={`flex h-25 shrink-0 items-center justify-start ${
           collapsed ? "px-3" : "px-5"
         }`}
       >
         <Link
-          href="/admin/dashboard"
+          href="/dashboard"
           aria-label="Thrive Sports Kenya dashboard"
-          className={`flex items-center justify-center rounded-[16px] border border-white/80 text-sm leading-tight text-white transition-all ${
-            collapsed ? "size-12" : "px-4 py-2"
+          className={`relative flex items-center justify-start transition-all ${
+            collapsed ? "size-12" : "h-16 w-full"
           }`}
         >
-          {collapsed ? (
-            <span className="text-lg font-bold">T</span>
-          ) : (
-            <span className="text-center">
-              <span className="block">Thrive</span>
-              <span className="block">Sports</span>
-              <span className="block">Kenya</span>
-            </span>
-          )}
+          <Image
+            src="/logo.png"
+            alt="Thrive Sports Kenya"
+            fill
+            priority
+            sizes={collapsed ? "48px" : "220px"}
+            className={`object-contain object-left`}
+          />
         </Link>
       </div>
 
@@ -71,12 +51,12 @@ export function Sidebar() {
           collapsed ? "items-center px-3" : "px-4"
         }`}
       >
-        {navigationItems.map((item) => {
+        {visibleNavigationItems.map((item) => {
           const Icon = item.icon;
 
           const active =
             pathname === item.href ||
-            (item.href !== "/admin/dashboard" &&
+            (item.href !== "/dashboard" &&
               pathname.startsWith(`${item.href}/`));
 
           return (

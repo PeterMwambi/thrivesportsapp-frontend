@@ -9,10 +9,14 @@ export interface AuthUser {
   role: UserRole;
   must_change_password: boolean;
   email_verified_at?: string | null;
+  image_url?: string | null;
+
   coach?: {
     id: number;
-    firstname?: string;
-    lastname?: string;
+    firstname?: string | null;
+    lastname?: string | null;
+    phone_number?: string | null;
+    gender?: string | null;
   } | null;
 }
 

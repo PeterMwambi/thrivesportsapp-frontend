@@ -28,6 +28,7 @@ import type {
   FormOutput,
   SubmitResults
 } from "@/src/types/form";
+
 import z from "zod";
 
 export type CrudSchema = FormSchema;
@@ -56,10 +57,13 @@ export interface CrudController<TSchema extends CrudSchema> {
   handleSubmit(data: FormOutput<TSchema>): Promise<SubmitResults>;
   handleDelete(): Promise<SubmitResults>;
 
+  executeAction(actionFn: () => Promise<SubmitResults>): Promise<SubmitResults>;
+
   editValues?: IdEntity<FormOutput<TSchema>>;
 
   isSubmitting: boolean;
   isDeleting: boolean;
+  isActionPending: boolean;
 }
 
 export interface UseCrudFormProps<TSchema extends CrudSchema> {
@@ -121,6 +125,13 @@ export function useCrudForm<TSchema extends CrudSchema>({
 
   const form = useForm<FormInput<TSchema>, unknown, FormOutput<TSchema>>({
     ...formOptions,
+
+    defaultValues: crudDefaults,
+
+    mode: formOptions?.mode ?? "onChange",
+
+    reValidateMode: formOptions?.reValidateMode ?? "onChange",
+
     resolver: zodResolver(schema) as Resolver<
       FormInput<TSchema>,
       unknown,
@@ -199,6 +210,16 @@ export function useCrudForm<TSchema extends CrudSchema>({
     onSuccess: handleMutationSuccess
   });
 
+  // Generic mutation for custom CRUD operations.
+  const actionMutation = useMutation({
+    mutationFn: async (actionFn: () => Promise<SubmitResults>) => {
+      ensureWriteAccess();
+
+      return actionFn();
+    },
+    onSuccess: handleMutationSuccess
+  });
+
   const openAdd = () => {
     if (!canWrite) return;
 
@@ -246,7 +267,6 @@ export function useCrudForm<TSchema extends CrudSchema>({
     try {
       ensureWriteAccess();
 
-      // Remove previous errors before processing a new submission.
       form.clearErrors();
 
       const result =
@@ -273,6 +293,7 @@ export function useCrudForm<TSchema extends CrudSchema>({
       };
     }
   };
+
   const handleDelete = async (): Promise<SubmitResults> => {
     try {
       ensureWriteAccess();
@@ -297,6 +318,20 @@ export function useCrudForm<TSchema extends CrudSchema>({
     }
   };
 
+  // Execute a custom operation using the shared mutation lifecycle.
+  const executeAction = async (
+    actionFn: () => Promise<SubmitResults>
+  ): Promise<SubmitResults> => {
+    try {
+      return await actionMutation.mutateAsync(actionFn);
+    } catch (error) {
+      return {
+        success: false,
+        message: getErrorMessage(error)
+      };
+    }
+  };
+
   return {
     open,
     action,
@@ -313,12 +348,15 @@ export function useCrudForm<TSchema extends CrudSchema>({
 
     handleSubmit,
     handleDelete,
+    executeAction,
 
     editValues: selectedItem ?? undefined,
 
     isSubmitting: addMutation.isPending || updateMutation.isPending,
 
-    isDeleting: deleteMutation.isPending
+    isDeleting: deleteMutation.isPending,
+
+    isActionPending: actionMutation.isPending
   };
 }
 
