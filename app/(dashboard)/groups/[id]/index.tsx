@@ -148,7 +148,7 @@ export default function GroupView({ groupId }: GroupViewProps) {
             <ResourceViewLinkList
               items={group.coaches}
               getKey={(coach) => coach.id}
-              getHref={(coach) => `/admin/coaches/${coach.id}`}
+              getHref={(coach) => `/coaches/${coach.id}`}
               getTitle={(coach) => `${coach.firstname} ${coach.lastname}`}
               emptyMessage="No coaches assigned."
             />
@@ -159,7 +159,7 @@ export default function GroupView({ groupId }: GroupViewProps) {
           <ResourceViewLinkList
             items={group.students}
             getKey={(student) => student.id}
-            getHref={(student) => `/admin/students/${student.id}`}
+            getHref={(student) => `/students/${student.id}`}
             getTitle={(student) => `${student.first_name} ${student.last_name}`}
             getSubtitle={(student) => {
               const age = getStudentAge(student.date_of_birth);
